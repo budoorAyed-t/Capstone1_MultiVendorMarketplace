@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/category")
@@ -18,10 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class CategoryController {
     private final CategoryService categoryService;
 
+    @GetMapping("/dispaly")
     public ResponseEntity<?> getCategories(){
         return ResponseEntity.status(200).body(categoryService.getCategories());
     }
 
+    @PostMapping("/add")
     public ResponseEntity<?> addCategory(@RequestBody@Valid Category category, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -30,6 +29,7 @@ public class CategoryController {
         return ResponseEntity.status(200).body(new ApiResponse("A new category has been added successfully."));
     }
 
+    @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateCategory(@PathVariable String ID, @RequestBody@Valid Category category, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -40,6 +40,7 @@ public class CategoryController {
         return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
     }
 
+    @DeleteMapping("/delete/{ID}")
     public ResponseEntity<?> deleteCategory(@PathVariable String ID){
         if (categoryService.deleteCategory(ID)){
             return ResponseEntity.status(200).body(new ApiResponse("The category has been deleted successfully."));

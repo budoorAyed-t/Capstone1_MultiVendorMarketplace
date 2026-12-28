@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/merchant-stock")
@@ -18,10 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class MerchantStockController {
     private final MerchantStockService merchantStockService;
 
+    @GetMapping("/display")
     public ResponseEntity<?> getMerchantStocks(){
         return ResponseEntity.status(200).body(merchantStockService.getMerchantStocks());
     }
 
+    @PostMapping("/add")
     public ResponseEntity<?> addMerchantStock(@RequestBody@Valid MerchantStock merchantStock, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -41,6 +40,7 @@ public class MerchantStockController {
         }
     }
 
+    @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateMerchantStock(@PathVariable String ID, @RequestBody@Valid MerchantStock merchantStock, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -60,6 +60,7 @@ public class MerchantStockController {
         }
     }
 
+    @DeleteMapping("/delete/{ID}")
     public ResponseEntity<?> deleteMerchantStock(@PathVariable String ID){
         if (merchantStockService.deleteMerchantStock(ID)){
             return ResponseEntity.status(200).body(new ApiResponse("The merchant stock has been deleted successfully."));
@@ -67,6 +68,7 @@ public class MerchantStockController {
         return ResponseEntity.status(400).body(new ApiResponse("Merchant stock not found."));
     }
 
+    @PutMapping("/add-stock/{productID}/{merchantID}/{stock}")
     public ResponseEntity<?> addStock(@PathVariable String productID, @PathVariable String merchantID, @PathVariable int stock){
         if (stock < 1){
             return ResponseEntity.status(400).body(new ApiResponse("The additional stock amount is invalid; it must be 1 or higher."));

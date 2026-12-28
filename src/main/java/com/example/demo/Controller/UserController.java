@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/user")
@@ -18,10 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
     private final UserService userService;
 
+    @GetMapping("/display")
     public ResponseEntity<?> getUsers(){
         return ResponseEntity.status(200).body(userService.getUsers());
     }
 
+    @PostMapping("/add")
     public ResponseEntity<?> addUser(@RequestBody@Valid User user, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -30,6 +29,7 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("A new user has been added successfully."));
     }
 
+    @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateUser(@PathVariable String ID, @RequestBody@Valid User user, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -40,6 +40,7 @@ public class UserController {
         return ResponseEntity.status(400).body(new ApiResponse("User not found."));
     }
 
+    @DeleteMapping("/delete/{ID}")
     public ResponseEntity<?> deleteUser(@PathVariable String ID){
         if (userService.deleteUser(ID)){
             return ResponseEntity.status(200).body(new ApiResponse("The user has been deleted successfully."));
@@ -47,6 +48,7 @@ public class UserController {
         return ResponseEntity.status(400).body(new ApiResponse("User not found."));
     }
 
+    @PutMapping("/purchase/{ID}/{productID}/{merchantID}")
     public ResponseEntity<?> purchaseProduct(@PathVariable String ID, @PathVariable String productID, @PathVariable String merchantID){
         int response = userService.purchaseProduct(ID, productID, merchantID);
         if (response == -1)

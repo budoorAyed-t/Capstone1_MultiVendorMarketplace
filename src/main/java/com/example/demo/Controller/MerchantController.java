@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/merchant")
@@ -18,10 +15,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class MerchantController {
     private final MerchantService merchantService;
 
+    @GetMapping("/display")
     public ResponseEntity<?> getMerchants(){
         return ResponseEntity.status(200).body(merchantService.getMerchants());
     }
 
+    @PostMapping("/add")
     public ResponseEntity<?> addMerchant(@RequestBody@Valid Merchant merchant, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -30,6 +29,7 @@ public class MerchantController {
         return ResponseEntity.status(200).body(new ApiResponse("A new merchant has been added successfully."));
     }
 
+    @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateMerchant(@PathVariable String ID, @RequestBody@Valid Merchant merchant, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
@@ -40,6 +40,7 @@ public class MerchantController {
         return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));
     }
 
+    @DeleteMapping("/delete/{ID}")
     public ResponseEntity<?> deleteMerchant(@PathVariable String ID){
         if (merchantService.deleteMerchant(ID)){
             return ResponseEntity.status(200).body(new ApiResponse("The merchant has been deleted successfully."));
