@@ -6,13 +6,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 
+@Getter
 @Service
 public class MerchantService {
-    static ArrayList<Merchant> merchants = new ArrayList<>();
-
-    public ArrayList<Merchant> getMerchants(){
-        return merchants;
-    }
+    ArrayList<Merchant> merchants = new ArrayList<>();
 
     public void addMerchant(Merchant merchant){
         merchants.add(merchant);
