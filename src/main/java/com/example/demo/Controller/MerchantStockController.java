@@ -33,8 +33,11 @@ public class MerchantStockController {
         else if (response == -2){
             return ResponseEntity.status(400).body(new ApiResponse("The product you are referring to is not found."));
         }
-        else {
+        else if (response == -3){
             return ResponseEntity.status(400).body(new ApiResponse("The merchant you are referring to is not found."));
+        }
+        else{
+            return ResponseEntity.status(400).body(new ApiResponse("The merchant and product you are referring to is already have a stock, try adding stock instead."));
         }
     }
 
@@ -62,5 +65,15 @@ public class MerchantStockController {
             return ResponseEntity.status(200).body(new ApiResponse("The merchant stock has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Merchant stock not found."));
+    }
+
+    public ResponseEntity<?> addStock(@PathVariable String productID, @PathVariable String merchantID, @PathVariable int stock){
+        if (stock < 1){
+            return ResponseEntity.status(400).body(new ApiResponse("The additional stock amount is invalid; it must be 1 or higher."));
+        }
+        if (merchantStockService.addStock(productID, merchantID, stock)){
+            return ResponseEntity.status(200).body(new ApiResponse("The product stock quantity has been updated successfully."));
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("Merchant stock not found, try adding new merchant stock instead."));
     }
 }
