@@ -20,6 +20,6 @@ public class MerchantStock {
     @Size(min = 6, max =6, message = "The merchant ID consists of exactly 6 numbers.")
     private String merchantID;
     @NotNull(message = "Stock field cannot be empty.")
-    @Min(value = 11, message = "The stock must consist of at least 11 items.")
+    @Min(value = 0, message = "The stock amount cannot be less than zero.")
     private int stock;
 }

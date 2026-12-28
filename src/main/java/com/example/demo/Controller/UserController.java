@@ -4,6 +4,7 @@ import com.example.demo.Api.ApiResponse;
 import com.example.demo.Model.User;
 import com.example.demo.Service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private final UserService userService;
 
-    @GetMapping("/display")
+    @GetMapping("/get")
     public ResponseEntity<?> getUsers(){
         return ResponseEntity.status(200).body(userService.getUsers());
     }
@@ -25,7 +26,12 @@ public class UserController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        userService.addUser(user);
+        int response = userService.addUser(user);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("The user is already has an account."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The email address is already in use."));
+
         return ResponseEntity.status(200).body(new ApiResponse("A new user has been added successfully."));
     }
 
@@ -34,10 +40,13 @@ public class UserController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        if (userService.updateUser(ID, user)){
-            return ResponseEntity.status(200).body(new ApiResponse("The user data has been updated successfully."));
-        }
-        return ResponseEntity.status(400).body(new ApiResponse("User not found."));
+        int response = userService.updateUser(ID, user);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("User not found."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The new email address is already in use."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("The user data has been updated successfully."));
     }
 
     @DeleteMapping("/delete/{ID}")
@@ -50,19 +59,52 @@ public class UserController {
 
     @PutMapping("/purchase/{ID}/{productID}/{merchantID}")
     public ResponseEntity<?> purchaseProduct(@PathVariable String ID, @PathVariable String productID, @PathVariable String merchantID){
+        if (!productID.matches("^[1-9][0-9]{7}$"))
+            return ResponseEntity.status(400).body(new ApiResponse("Enter the product ID in an 8-digit format."));
+        if (!merchantID.matches("^[1-9][0-9]{5}$"))
+            return ResponseEntity.status(400).body(new ApiResponse("Enter the merchant ID in an 6-digit format."));
         int response = userService.purchaseProduct(ID, productID, merchantID);
         if (response == -1)
             return ResponseEntity.status(400).body(new ApiResponse("User not found."));
         if (response == -2)
-            return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
+            return ResponseEntity.status(400).body(new ApiResponse("Purchases cannot be made from an admin account."));
         if (response == -3)
-            return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));
+            return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
         if (response == -4)
-            return ResponseEntity.status(400).body(new ApiResponse("The product is not available in the merchant's store."));
+            return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));
         if (response == -5)
+            return ResponseEntity.status(400).body(new ApiResponse("The product is not available in the merchant's store."));
+        if (response == -6)
             return ResponseEntity.status(400).body(new ApiResponse("The product is out of stock."));
+        if (response == -7)
+            return ResponseEntity.status(400).body(new ApiResponse("The balance is low, the purchase cannot be completed."));
 
         return ResponseEntity.status(200).body(new ApiResponse("The purchase was completed successfully."));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/adds")
+    public void addUsers(){
+        userService.addUsers();
+    }
+    @PostMapping("/stock-store")
+    public void stockStore(){
+        userService.stockStore();
     }
 
 }

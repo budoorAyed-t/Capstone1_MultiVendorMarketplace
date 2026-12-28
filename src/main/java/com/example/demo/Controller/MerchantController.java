@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class MerchantController {
     private final MerchantService merchantService;
 
-    @GetMapping("/display")
+    @GetMapping("/get")
     public ResponseEntity<?> getMerchants(){
         return ResponseEntity.status(200).body(merchantService.getMerchants());
     }
@@ -25,14 +26,18 @@ public class MerchantController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        merchantService.addMerchant(merchant);
-        return ResponseEntity.status(200).body(new ApiResponse("A new merchant has been added successfully."));
+        if (merchantService.addMerchant(merchant))
+            return ResponseEntity.status(200).body(new ApiResponse("A new merchant has been added successfully."));
+
+        return ResponseEntity.status(400).body(new ApiResponse("The merchant already exist."));
     }
 
     @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateMerchant(@PathVariable String ID, @RequestBody@Valid Merchant merchant, Errors errors){
         if (errors.hasErrors()){
-            return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
+            FieldError fieldError = errors.getFieldError();
+            assert fieldError != null;
+            return ResponseEntity.status(400).body(fieldError.getDefaultMessage());
         }
         if (merchantService.updateMerchant(ID, merchant)){
             return ResponseEntity.status(200).body(new ApiResponse("The merchant data has been updated successfully."));

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
     private final ProductService productService;
 
-    @GetMapping("/display")
+    @GetMapping("/get")
     public ResponseEntity<?> getProducts(){
         return ResponseEntity.status(200).body(productService.getProducts());
     }
@@ -25,10 +25,13 @@ public class ProductController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        if (productService.addProduct(product) == 1){
-            return ResponseEntity.status(200).body(new ApiResponse("A new product has been added successfully."));
-        }
-        return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+        int response = productService.addProduct(product);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("The product already exist."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("A new product has been added successfully."));
     }
 
     @PutMapping("/update/{ID}")
@@ -37,15 +40,13 @@ public class ProductController {
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
         int response = productService.updateProduct(ID, product);
-        if (response == 1){
-            return ResponseEntity.status(200).body(new ApiResponse("The product data had been updated successfully."));
-        }
-        else if(response == -2){
-            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
-        }
-        else{
+        if (response == -1)
             return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
-        }
+        else if(response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("The product data had been updated successfully."));
+
     }
 
     @DeleteMapping("/delete/{ID}")
@@ -54,5 +55,29 @@ public class ProductController {
             return ResponseEntity.status(200).body(new ApiResponse("The product has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/adds")
+    public void addProducts(){
+        productService.addProducts();
     }
 }

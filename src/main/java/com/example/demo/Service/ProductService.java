@@ -16,10 +16,13 @@ public class ProductService {
     @Getter
     private final ArrayList<Product> products = new ArrayList<>();
 
-    public int addProduct(Product product) {
-        if (invalidCategoryID(product.getCategoryID()))
+    public int addProduct(Product newProduct) {
+        for (Product product: products)
+            if (product.getID().equals(newProduct.getID()))
+                return -1;
+        if (invalidCategoryID(newProduct.getCategoryID()))
             return -2;
-        products.add(product);
+        products.add(newProduct);
         return 1;
     }
 
@@ -63,5 +66,51 @@ public class ProductService {
             }
         }
         return true;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /*public void addCategories(){
+        addCategory(new Category("1121", "Hair"));
+        addCategory(new Category("1122", "Makeup"));
+        addCategory(new Category("1123", "Electronics"));
+        addCategory(new Category("1124", "Shoes"));
+        addCategory(new Category("1125", "Garden"));
+        addCategory(new Category("1126", "Food"));
+    }*/
+
+
+
+
+
+    public void stockStore(){
+        categoryService.addCategories();
+        addProducts();
+    }
+
+    public void addProducts(){
+        addProduct(new Product("11114321", "Hair Mask", 54.8, "1121"));
+        addProduct(new Product("11114423", "Hair Strainer", 423.35, "1121"));
+        addProduct(new Product("11156423", "Eye Shadow", 550.45, "1122"));
+        addProduct(new Product("11156423", "Eye liner", 65.67, "1122"));
+        addProduct(new Product("11656423", "Television", 4500.100, "1123"));
+        addProduct(new Product("11656423", "Desktop Screen", 790.80, "1123"));
+        addProduct(new Product("11691423", "Running Shoes", 1090.90, "1124"));
+        addProduct(new Product("11698123", "Walking Shoes", 811.98, "1124"));
+        addProduct(new Product("11676622", "Outside Chairs (set of 4)", 544.43, "1125"));
+        addProduct(new Product("11797623", "Gardening Tools", 250.40, "1125"));
+        addProduct(new Product("19633324", "Rice -10 kilos-", 60.11, "1126"));
+        addProduct(new Product("19213376", "All Purpose Flour -10 kilos-", 32.50, "1126"));
     }
 }

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class CategoryController {
     private final CategoryService categoryService;
 
-    @GetMapping("/dispaly")
+    @GetMapping("/get")
     public ResponseEntity<?> getCategories(){
         return ResponseEntity.status(200).body(categoryService.getCategories());
     }
@@ -25,7 +25,12 @@ public class CategoryController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        categoryService.addCategory(category);
+        int response = categoryService.addCategory(category);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("The category already exists."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("A category with the same name already exists."));
+
         return ResponseEntity.status(200).body(new ApiResponse("A new category has been added successfully."));
     }
 
@@ -34,10 +39,13 @@ public class CategoryController {
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        if (categoryService.updateCategory(ID, category)){
-            return ResponseEntity.status(200).body(new ApiResponse("The category data has been updated successfully."));
-        }
-        return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+        int response = categoryService.updateCategory(ID, category);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("A category with the same new name already exists."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("The category data has been updated successfully."));
     }
 
     @DeleteMapping("/delete/{ID}")
@@ -46,5 +54,26 @@ public class CategoryController {
             return ResponseEntity.status(200).body(new ApiResponse("The category has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/adds")
+    public void addCategories(){
+        categoryService.addCategories();
     }
 }

@@ -14,7 +14,7 @@ public class Merchant {
     @Size(min = 6, max =6, message = "The ID consists of exactly 6 numbers.")
     private String ID;
     @NotEmpty(message = "Name field cannot be empty.")
-    @Pattern(regexp = "[a-zA-Z ]*$", message = "The name consists of only letters.")
+    @Pattern(regexp = "[a-zA-Z][a-zA-Z ']*$", message = "The name consists of only letters.")
     @Size(min= 4, message = "The name must be at least 4 characters long.")
     @Size(max = 25, message = "The name cannot exceed 25 characters.")
     private String name;

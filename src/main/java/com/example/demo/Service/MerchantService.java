@@ -11,8 +11,13 @@ import java.util.ArrayList;
 public class MerchantService {
     ArrayList<Merchant> merchants = new ArrayList<>();
 
-    public void addMerchant(Merchant merchant){
-        merchants.add(merchant);
+    public boolean addMerchant(Merchant newMerchant){
+        for (Merchant merchant: merchants)
+            if (merchant.getID().equals(newMerchant.getID()))
+                return false;
+        newMerchant.setName(newMerchant.getName().trim());
+        merchants.add(newMerchant);
+        return true;
     }
 
     public boolean updateMerchant(String ID, Merchant newMerchant){
@@ -42,5 +47,34 @@ public class MerchantService {
             }
         }
         return null;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public void addMerchants(){
+        addMerchant(new Merchant("153778", "Workout Shoes Seller"));
+        addMerchant(new Merchant("156234", "Hair Tools Seller"));
+        addMerchant(new Merchant("172364", "Eye Makeup Seller"));
+        addMerchant(new Merchant("167233", "Screens Seller"));
+        addMerchant(new Merchant("278332", "Wholesale Food Vendor"));
+        addMerchant(new Merchant("199087", "Garden Store"));
     }
 }
