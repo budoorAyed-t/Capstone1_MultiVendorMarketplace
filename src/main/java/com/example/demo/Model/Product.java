@@ -12,7 +12,7 @@ public class Product {
     @Size(min = 8, max =8, message = "The ID consists of exactly 8 numbers.")
     private String ID;
     @NotEmpty(message = "Name field cannot be empty.")
-    @Pattern(regexp = "[a-zA-Z ]*$", message = "The name consists of only letters.")
+    @Pattern(regexp = "[a-zA-Z][a-zA-Z 0-9_)('-]*$", message = "The name must begin with a letter and may contain letters, numbers, and special characters as '-_()'..")
     @Size(min= 4, message = "The name must be at least 4 characters long.")
     @Size(max = 100, message = "The name cannot exceed 100 characters.")
     private String name;

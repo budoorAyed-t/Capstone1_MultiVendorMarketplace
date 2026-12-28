@@ -18,6 +18,8 @@ public class MerchantStockService {
     ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
 
     public int addMerchantStock(MerchantStock newMerchantStock){
+        if (getMerchantStockByID(newMerchantStock.getID()) != null)
+            return -1;
         if (invalidProductID(newMerchantStock.getProductID()))
             return -2;
         if (invalidMerchantID(newMerchantStock.getMerchantID()))
@@ -32,19 +34,17 @@ public class MerchantStockService {
     }
 
     public int updateMerchantStock(String ID, MerchantStock newMerchantStock){
+        MerchantStock merchantStock = getMerchantStockByID(ID);
+        if (merchantStock == null)
+            return -1;
         if (invalidProductID(newMerchantStock.getProductID()))
             return -2;
         if (invalidMerchantID(newMerchantStock.getMerchantID()))
             return -3;
-        for (MerchantStock merchantStock: merchantStocks){
-            if (merchantStock.getID().equals(ID)){
-                merchantStock.setProductID(newMerchantStock.getProductID());
-                merchantStock.setMerchantID(newMerchantStock.getMerchantID());
-                merchantStock.setStock(newMerchantStock.getStock());
-                return 1;
-            }
-        }
-        return -1;
+        merchantStock.setProductID(newMerchantStock.getProductID());
+        merchantStock.setMerchantID(newMerchantStock.getMerchantID());
+        merchantStock.setStock(newMerchantStock.getStock());
+        return 1;
     }
 
     public boolean deleteMerchantStock(String ID){
@@ -103,6 +103,34 @@ public class MerchantStockService {
                 return false;
         }
         return true;
+    }
+
+    private MerchantStock getMerchantStockByID(String ID){
+        for (MerchantStock merchantStock: merchantStocks)
+            if (merchantStock.getID().equals(ID))
+                return merchantStock;
+        return null;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public void addMerchantStocks(){
+
     }
 
 }

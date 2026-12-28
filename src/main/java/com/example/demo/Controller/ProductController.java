@@ -7,10 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/product")
@@ -18,40 +15,69 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
     private final ProductService productService;
 
+    @GetMapping("/get")
     public ResponseEntity<?> getProducts(){
         return ResponseEntity.status(200).body(productService.getProducts());
     }
 
+    @PostMapping("/add")
     public ResponseEntity<?> addProduct(@RequestBody@Valid Product product, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        if (productService.addProduct(product) == 1){
-            return ResponseEntity.status(200).body(new ApiResponse("A new product has been added successfully."));
-        }
-        return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+        int response = productService.addProduct(product);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("The product already exist."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("A new product has been added successfully."));
     }
 
+    @PutMapping("/update/{ID}")
     public ResponseEntity<?> updateProduct(@PathVariable String ID, @RequestBody@Valid Product product, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
         int response = productService.updateProduct(ID, product);
-        if (response == 1){
-            return ResponseEntity.status(200).body(new ApiResponse("The product data had been updated successfully."));
-        }
-        else if(response == -2){
-            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
-        }
-        else{
+        if (response == -1)
             return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
-        }
+        else if(response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("The product data had been updated successfully."));
+
     }
 
+    @DeleteMapping("/delete/{ID}")
     public ResponseEntity<?> deleteProduct(@PathVariable String ID){
         if (productService.deleteProduct(ID)){
             return ResponseEntity.status(200).body(new ApiResponse("The product has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/adds")
+    public void addProducts(){
+        productService.addProducts();
     }
 }
