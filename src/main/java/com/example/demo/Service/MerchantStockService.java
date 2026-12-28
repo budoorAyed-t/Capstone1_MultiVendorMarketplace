@@ -4,12 +4,16 @@ import com.example.demo.Model.Merchant;
 import com.example.demo.Model.MerchantStock;
 import com.example.demo.Model.Product;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 
 @Service
+@RequiredArgsConstructor
 public class MerchantStockService {
+    private final ProductService productService;
+    private final MerchantService merchantService;
     @Getter
     ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
 
@@ -51,7 +55,7 @@ public class MerchantStockService {
 
 
     private boolean invalidProductID(String productID){
-        for (Product product: ProductService.getProducts()){
+        for (Product product: productService.getProducts()){
             if (product.getID().equals(productID))
                 return false;
         }
@@ -59,7 +63,7 @@ public class MerchantStockService {
     }
 
     private boolean invalidMerchantID(String merchantID){
-        for (Merchant merchant: MerchantService.getMerchants()){
+        for (Merchant merchant: merchantService.getMerchants()){
             if (merchant.getID().equals(merchantID))
                 return false;
         }
