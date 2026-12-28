@@ -8,8 +8,11 @@ import java.util.ArrayList;
 
 @Service
 public class CategoryService {
-    @Getter
-    static ArrayList<Category> categories = new ArrayList<>();
+    private final ArrayList<Category> categories = new ArrayList<>();
+
+    public ArrayList<Category> getCategories(){
+        return categories;
+    }
 
     public void addCategory(Category category){
         categories.add(category);

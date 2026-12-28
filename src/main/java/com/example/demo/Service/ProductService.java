@@ -3,14 +3,18 @@ package com.example.demo.Service;
 import com.example.demo.Model.Category;
 import com.example.demo.Model.Product;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
+    private final CategoryService categoryService;
+
     @Getter
-    static ArrayList<Product> products = new ArrayList<>();
+    private final ArrayList<Product> products = new ArrayList<>();
 
     public int addProduct(Product product) {
         if (invalidCategoryID(product.getCategoryID()))
@@ -46,7 +50,7 @@ public class ProductService {
 
 
     private boolean invalidCategoryID(String categoryID){
-        for (Category category:  CategoryService.getCategories()){
+        for (Category category:  categoryService.getCategories()){
             if (category.getID().equals(categoryID)){
                 return false;
             }

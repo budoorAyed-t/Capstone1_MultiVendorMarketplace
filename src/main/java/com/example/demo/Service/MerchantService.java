@@ -8,8 +8,11 @@ import java.util.ArrayList;
 
 @Service
 public class MerchantService {
-    @Getter
     static ArrayList<Merchant> merchants = new ArrayList<>();
+
+    public ArrayList<Merchant> getMerchants(){
+        return merchants;
+    }
 
     public void addMerchant(Merchant merchant){
         merchants.add(merchant);
