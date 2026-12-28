@@ -47,7 +47,14 @@ public class ProductService {
         return false;
     }
 
-
+    public double getPriceByID(String ID){
+        for (Product product: products){
+            if (product.getID().equals(ID)){
+                return product.getPrice();
+            }
+        }
+        return -1;
+    }
 
     private boolean invalidCategoryID(String categoryID){
         for (Category category:  categoryService.getCategories()){

@@ -17,12 +17,17 @@ public class MerchantStockService {
     @Getter
     ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
 
-    public int addMerchantStock(MerchantStock merchantStock){
-        if (invalidProductID(merchantStock.getProductID()))
+    public int addMerchantStock(MerchantStock newMerchantStock){
+        if (invalidProductID(newMerchantStock.getProductID()))
             return -2;
-        if (invalidMerchantID(merchantStock.getMerchantID()))
+        if (invalidMerchantID(newMerchantStock.getMerchantID()))
             return -3;
-        merchantStocks.add(merchantStock);
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(newMerchantStock.getProductID()) && merchantStock.getMerchantID().equals(newMerchantStock.getMerchantID())){
+                return -4;
+            }
+        }
+        merchantStocks.add(newMerchantStock);
         return 1;
     }
 
@@ -52,7 +57,37 @@ public class MerchantStockService {
         return false;
     }
 
+    public boolean addStock(String productID, String merchantID, int addStock){
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
+                merchantStock.setStock(merchantStock.getStock() + addStock);
+                return true;
+            }
+        }
+        return false;
+    }
 
+    public int decreaseStock(String productID, String merchantID, int amount){
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
+                if (merchantStock.getStock() >= amount){
+                    merchantStock.setStock(merchantStock.getStock() - amount);
+                    return 1;
+                }
+                return -2;
+            }
+        }
+        return -1;
+    }
+
+    public int productStock(String productID, String merchantID){
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
+                return merchantStock.getStock();
+            }
+        }
+        return -1;
+    }
 
     private boolean invalidProductID(String productID){
         for (Product product: productService.getProducts()){

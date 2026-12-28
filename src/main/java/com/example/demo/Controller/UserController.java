@@ -47,4 +47,20 @@ public class UserController {
         return ResponseEntity.status(400).body(new ApiResponse("User not found."));
     }
 
+    public ResponseEntity<?> purchaseProduct(@PathVariable String ID, @PathVariable String productID, @PathVariable String merchantID){
+        int response = userService.purchaseProduct(ID, productID, merchantID);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("User not found."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
+        if (response == -3)
+            return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));
+        if (response == -4)
+            return ResponseEntity.status(400).body(new ApiResponse("The product is not available in the merchant's store."));
+        if (response == -5)
+            return ResponseEntity.status(400).body(new ApiResponse("The product is out of stock."));
+
+        return ResponseEntity.status(200).body(new ApiResponse("The purchase was completed successfully."));
+    }
+
 }
