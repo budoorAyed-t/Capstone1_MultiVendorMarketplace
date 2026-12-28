@@ -67,7 +67,27 @@ public class MerchantStockService {
         return false;
     }
 
+    public int decreaseStock(String productID, String merchantID, int amount){
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
+                if (merchantStock.getStock() >= amount){
+                    merchantStock.setStock(merchantStock.getStock() - amount);
+                    return 1;
+                }
+                return -2;
+            }
+        }
+        return -1;
+    }
 
+    public int productStock(String productID, String merchantID){
+        for (MerchantStock merchantStock: merchantStocks){
+            if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
+                return merchantStock.getStock();
+            }
+        }
+        return -1;
+    }
 
     private boolean invalidProductID(String productID){
         for (Product product: productService.getProducts()){

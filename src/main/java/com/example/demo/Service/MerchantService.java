@@ -34,4 +34,13 @@ public class MerchantService {
         }
         return false;
     }
+
+    public Merchant getMerchantByID(String ID){
+        for (Merchant merchant: merchants){
+            if (merchant.getID().equals(ID)){
+                return merchant;
+            }
+        }
+        return null;
+    }
 }
