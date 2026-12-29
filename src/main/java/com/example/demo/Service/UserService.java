@@ -141,7 +141,7 @@ public class UserService {
         ArrayList<Product> recommendations = new ArrayList<>();
         for (Product purchase: purchases){
             for (Product product: productService.getProducts()){
-                if (purchase.getCategoryID().equals(product.getCategoryID()))
+                if (purchase.getCategoryID().equals(product.getCategoryID()) && !purchase.getID().equals(product.getID()))
                     recommendations.add(product);
             }
         }
