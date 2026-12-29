@@ -4,7 +4,6 @@ import com.example.demo.Api.ApiResponse;
 import com.example.demo.Model.User;
 import com.example.demo.Service.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
