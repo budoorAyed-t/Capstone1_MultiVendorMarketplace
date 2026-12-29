@@ -1,11 +1,13 @@
 package com.example.demo.Service;
 
+import com.example.demo.Model.Product;
 import com.example.demo.Model.User;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 @Service
 @Getter
@@ -14,7 +16,9 @@ public class UserService {
     private final MerchantStockService merchantStockService;
     private final ProductService productService;
     private final MerchantService merchantService;
+    private final CategoryService categoryService;
     ArrayList<User> users = new ArrayList<>();
+    ArrayList<Product> purchases = new ArrayList<>();
 
     public int addUser(User newUser){
         for (User user: users){
@@ -65,21 +69,22 @@ public class UserService {
 
     public int purchaseProduct(String ID, String productID, String merchantID){
        User user = getUserByID(ID);
-       double productPrice = productService.getPriceByID(productID);
+       Product product = productService.getProductByID(productID);
         if (user != null) {
             if (user.getRole().equalsIgnoreCase("Admin"))
                 return -2;
-            if (productPrice == -1)
+            if (product == null)
                 return -3; // product not found
             if (merchantService.getMerchantByID(merchantID) == null)
                 return -4; // merchant not found
-            if (productPrice <= user.getBalance()) { // the user balance is more than or equal product price
+            if (product.getPrice() <= user.getBalance()) { // the user balance is more than or equal product price
                 int response = merchantStockService.decreaseStock(productID, merchantID, 1);
                 if (response == -1)
                     return -5; // merchant stock not found
                 if (response == -2)
                     return -6; // No stock remaining
-                user.setBalance(user.getBalance() - productPrice);
+                user.setBalance(user.getBalance() - product.getPrice());
+                purchases.add(product);
                 return 1;// the purchase done successfully, product stock is less by 1, and product price is deducted from user balance.
             }
             else {
@@ -89,7 +94,73 @@ public class UserService {
         return -1; // user not found
     }
 
+    public ArrayList<ArrayList<Product>> getPresentIdeas(String categoryName, int numberOfIdeas, double budget) {
+        ArrayList<Product> productsByCategory;
+        if (categoryName.equalsIgnoreCase("alls")) {
+            productsByCategory = productService.getProducts();
+            if (productsByCategory.isEmpty()) return null;
+        } else {
+            productsByCategory = productService.getProductsByCategoryName(categoryName);
+            if (productsByCategory.isEmpty()) return null;
+        }
+        ArrayList<ArrayList<Product>> presentIdeas = new ArrayList<>();
+        for (int i = 0; i < productsByCategory.size(); i++) { //i <= numberOfIdeas &&
+            int probabilities = (int) Math.pow(2, (productsByCategory.size() - i) - 1);
+            ArrayList<Product> presentIdea = new ArrayList<>();
+            double balance = budget;
+            for (int j = i + 1; j < productsByCategory.size() && j <= probabilities; j++) { //i <= numberOfIdeas &&
+                presentIdea = new ArrayList<>();
+                balance = budget;
+                if (productsByCategory.get(i).getPrice() <= balance) {
+                    presentIdea.add(productsByCategory.get(i));
+                    balance -= productsByCategory.get(i).getPrice();
+                }
+                for (int k = j; k <= productsByCategory.size() - j && balance > 0; k++) {
+                    if (productsByCategory.get(k).getPrice() <= balance) {
+                        presentIdea.add(productsByCategory.get(k));
+                        balance -= productsByCategory.get(k).getPrice();
+                    }
+                }
+                if (presentIdeas.size() == numberOfIdeas)
+                    return presentIdeas;
+                if (notDoubles(presentIdeas, presentIdea) && !presentIdea.isEmpty())
+                    presentIdeas.add(presentIdea);
+            }
+            if (productsByCategory.get(i).getPrice() <= balance && presentIdeas.size() != numberOfIdeas) {
+                presentIdea = new ArrayList<>();
+                presentIdea.add(productsByCategory.get(i));
+                if (notDoubles(presentIdeas, presentIdea)) {
+                    presentIdeas.add(presentIdea);
+                }
+            }
+        }
+        return presentIdeas;
+    }
 
+    public ArrayList<Product> getRecommendations(){
+        ArrayList<Product> recommendations = new ArrayList<>();
+        for (Product purchase: purchases){
+            for (Product product: productService.getProducts()){
+                if (purchase.getCategoryID().equals(product.getCategoryID()))
+                    recommendations.add(product);
+            }
+        }
+        return recommendations;
+    }
+
+
+    public boolean validCategoryName(String categoryName){
+        return categoryService.getCategoryByName(categoryName) != null;
+    }
+
+    private boolean notDoubles(ArrayList<ArrayList<Product>> productsList, ArrayList<Product> newProducts){
+        for (ArrayList<Product> products: productsList){
+            if (Objects.equals(products, newProducts)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
 
 

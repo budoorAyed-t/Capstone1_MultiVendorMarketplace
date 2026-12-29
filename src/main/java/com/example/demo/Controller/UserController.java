@@ -4,7 +4,6 @@ import com.example.demo.Api.ApiResponse;
 import com.example.demo.Model.User;
 import com.example.demo.Service.UserService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
@@ -80,6 +79,28 @@ public class UserController {
             return ResponseEntity.status(400).body(new ApiResponse("The balance is low, the purchase cannot be completed."));
 
         return ResponseEntity.status(200).body(new ApiResponse("The purchase was completed successfully."));
+    }
+
+    @GetMapping("/present-ideas/{categoryName}/{numberOfIdeas}/{budget}")
+    public ResponseEntity<?> getPresentIdeas(@PathVariable String categoryName, @PathVariable int numberOfIdeas, @PathVariable double budget){
+        if (!categoryName.matches("^[a-zA-Z][a-zA-Z ']*.{3,29}$"))
+            return ResponseEntity.status(400).body(new ApiResponse("The category name is invalid."));
+        if (numberOfIdeas < 1)
+            return ResponseEntity.status(400).body(new ApiResponse("The number of ideas must be at least 1."));
+        if (budget < 1)
+            return ResponseEntity.status(400).body(new ApiResponse("The present budget must be higher than zero."));
+        if (categoryName.equalsIgnoreCase("alls") || userService.validCategoryName(categoryName)) {
+            return ResponseEntity.status(200).body(userService.getPresentIdeas(categoryName, numberOfIdeas, budget));
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+    }
+
+    @GetMapping("/get-recommendations")
+    public ResponseEntity<?> getRecommendations(){
+        if (userService.getPurchases().isEmpty()){
+            return ResponseEntity.status(400).body(new ApiResponse("There are no previous purchases for recommendations."));
+        }
+        return ResponseEntity.status(200).body(userService.getRecommendations());
     }
 
 

@@ -1,18 +1,16 @@
 package com.example.demo.Service;
 
 import com.example.demo.Model.Category;
+import lombok.Getter;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Objects;
 
+@Getter
 @Service
 public class CategoryService {
     private final ArrayList<Category> categories = new ArrayList<>();
-
-    public ArrayList<Category> getCategories(){
-        return categories;
-    }
 
     public int addCategory(Category newCategory){
         if (getCategoryByID(newCategory.getID()) != null)
@@ -52,9 +50,9 @@ public class CategoryService {
         return null;
     }
 
-    private Category getCategoryByName(String name){
+    public Category getCategoryByName(String name){
         for (Category category: categories) {
-            if (category.getName().equals(name)) {
+            if (category.getName().equalsIgnoreCase(name)) {
                 return category;
             }
         }
