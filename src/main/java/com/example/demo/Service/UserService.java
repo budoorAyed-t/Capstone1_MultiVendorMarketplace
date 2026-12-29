@@ -1,5 +1,6 @@
 package com.example.demo.Service;
 
+import com.example.demo.Model.Product;
 import com.example.demo.Model.User;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ public class UserService {
     private final ProductService productService;
     private final MerchantService merchantService;
     ArrayList<User> users = new ArrayList<>();
+    ArrayList<Product> purchases = new ArrayList<>();
 
     public int addUser(User newUser){
         for (User user: users){
@@ -65,21 +67,22 @@ public class UserService {
 
     public int purchaseProduct(String ID, String productID, String merchantID){
        User user = getUserByID(ID);
-       double productPrice = productService.getPriceByID(productID);
+       Product product = productService.getProductByID(productID);
         if (user != null) {
             if (user.getRole().equalsIgnoreCase("Admin"))
                 return -2;
-            if (productPrice == -1)
+            if (product == null)
                 return -3; // product not found
             if (merchantService.getMerchantByID(merchantID) == null)
                 return -4; // merchant not found
-            if (productPrice <= user.getBalance()) { // the user balance is more than or equal product price
+            if (product.getPrice() <= user.getBalance()) { // the user balance is more than or equal product price
                 int response = merchantStockService.decreaseStock(productID, merchantID, 1);
                 if (response == -1)
                     return -5; // merchant stock not found
                 if (response == -2)
                     return -6; // No stock remaining
-                user.setBalance(user.getBalance() - productPrice);
+                user.setBalance(user.getBalance() - product.getPrice());
+                purchases.add(product);
                 return 1;// the purchase done successfully, product stock is less by 1, and product price is deducted from user balance.
             }
             else {
@@ -87,6 +90,23 @@ public class UserService {
             }
         }
         return -1; // user not found
+    }
+
+    public ArrayList<Product>[] getPresentIdeas(double budget, String category, int numberOfIdeas){
+        ArrayList<Product> products = productService.getProducts();
+        ArrayList<Product>[] presentIdeas = new ArrayList[numberOfIdeas];
+        double balance = budget;
+        int start = 0;
+        for (int i =0; i < numberOfIdeas; i++){
+            presentIdeas[i] = new ArrayList<Product>();
+            for (int j = start; j < products.size(); j++){
+                if (products.get(j).getPrice() <= balance){
+                    presentIdeas[i].add(products.get(j));
+                    balance -= products.get(j).getPrice();
+                }
+            }
+        }
+        return presentIdeas;
     }
 
 
