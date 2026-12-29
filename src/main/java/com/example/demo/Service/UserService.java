@@ -1,5 +1,6 @@
 package com.example.demo.Service;
 
+import com.example.demo.Model.Category;
 import com.example.demo.Model.Product;
 import com.example.demo.Model.User;
 import lombok.Getter;
@@ -7,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 @Service
 @Getter
@@ -15,6 +17,7 @@ public class UserService {
     private final MerchantStockService merchantStockService;
     private final ProductService productService;
     private final MerchantService merchantService;
+    private final CategoryService categoryService;
     ArrayList<User> users = new ArrayList<>();
     ArrayList<Product> purchases = new ArrayList<>();
 
@@ -92,17 +95,43 @@ public class UserService {
         return -1; // user not found
     }
 
-    public ArrayList<Product>[] getPresentIdeas(double budget, String category, int numberOfIdeas){
-        ArrayList<Product> products = productService.getProducts();
-        ArrayList<Product>[] presentIdeas = new ArrayList[numberOfIdeas];
-        double balance = budget;
-        int start = 0;
-        for (int i =0; i < numberOfIdeas; i++){
-            presentIdeas[i] = new ArrayList<Product>();
-            for (int j = start; j < products.size(); j++){
-                if (products.get(j).getPrice() <= balance){
-                    presentIdeas[i].add(products.get(j));
-                    balance -= products.get(j).getPrice();
+    public ArrayList<ArrayList<Product>> getPresentIdeas(String categoryName, int numberOfIdeas, double budget) {
+        ArrayList<Product> productsByCategory;
+        if (categoryName.equalsIgnoreCase("alls")) {
+            productsByCategory = productService.getProducts();
+            if (productsByCategory.isEmpty()) return null;
+        } else {
+            productsByCategory = productService.getProductsByCategoryName(categoryName);
+            if (productsByCategory.isEmpty()) return null;
+        }
+        ArrayList<ArrayList<Product>> presentIdeas = new ArrayList<>();
+        for (int i = 0; i < productsByCategory.size(); i++) { //i <= numberOfIdeas &&
+            int probabilities = (int) Math.pow(2, (productsByCategory.size() - i) - 1);
+            ArrayList<Product> presentIdea = new ArrayList<>();
+            double balance = budget;
+            for (int j = i + 1; j < productsByCategory.size() && j <= probabilities; j++) { //i <= numberOfIdeas &&
+                presentIdea = new ArrayList<>();
+                balance = budget;
+                if (productsByCategory.get(i).getPrice() <= balance) {
+                    presentIdea.add(productsByCategory.get(i));
+                    balance -= productsByCategory.get(i).getPrice();
+                }
+                for (int k = j; k <= productsByCategory.size() - j && balance > 0; k++) {
+                    if (productsByCategory.get(k).getPrice() <= balance) {
+                        presentIdea.add(productsByCategory.get(k));
+                        balance -= productsByCategory.get(k).getPrice();
+                    }
+                }
+                if (presentIdeas.size() == numberOfIdeas)
+                    return presentIdeas;
+                if (notDoubles(presentIdeas, presentIdea) && !presentIdea.isEmpty())
+                    presentIdeas.add(presentIdea);
+            }
+            if (productsByCategory.get(i).getPrice() <= balance) {
+                presentIdea = new ArrayList<>();
+                presentIdea.add(productsByCategory.get(i));
+                if (notDoubles(presentIdeas, presentIdea)) {
+                    presentIdeas.add(presentIdea);
                 }
             }
         }
@@ -110,6 +139,18 @@ public class UserService {
     }
 
 
+    public boolean validCategoryName(String categoryName){
+        return categoryService.getCategoryByName(categoryName) != null;
+    }
+
+    private boolean notDoubles(ArrayList<ArrayList<Product>> productsList, ArrayList<Product> newProducts){
+        for (ArrayList<Product> products: productsList){
+            if (Objects.equals(products, newProducts)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
 
 

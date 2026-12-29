@@ -82,6 +82,20 @@ public class UserController {
         return ResponseEntity.status(200).body(new ApiResponse("The purchase was completed successfully."));
     }
 
+    @GetMapping("/present-ideas/{categoryName}/{numberOfIdeas}/{budget}")
+    public ResponseEntity<?> getPresentIdeas(@PathVariable String categoryName, @PathVariable int numberOfIdeas, @PathVariable double budget){
+        if (!categoryName.matches("^[a-zA-Z][a-zA-Z ']*.{3,29}$"))
+            return ResponseEntity.status(400).body(new ApiResponse("The category name is invalid."));
+        if (numberOfIdeas < 1)
+            return ResponseEntity.status(400).body(new ApiResponse("The number of ideas must be at least 1."));
+        if (budget < 1)
+            return ResponseEntity.status(400).body(new ApiResponse("The present budget must be higher than zero."));
+        if (categoryName.equalsIgnoreCase("alls") || userService.validCategoryName(categoryName)) {
+            return ResponseEntity.status(200).body(userService.getPresentIdeas(categoryName, numberOfIdeas, budget));
+        }
+        return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+    }
+
 
 
 

@@ -10,10 +10,10 @@ import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
+@Getter
 public class ProductService {
     private final CategoryService categoryService;
 
-    @Getter
     private final ArrayList<Product> products = new ArrayList<>();
 
     public int addProduct(Product newProduct) {
