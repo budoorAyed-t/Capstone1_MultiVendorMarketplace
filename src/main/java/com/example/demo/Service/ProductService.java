@@ -59,6 +59,28 @@ public class ProductService {
         return -1;
     }
 
+    public Product getProductByID(String ID){
+        for (Product product: products){
+            if (product.getID().equals(ID))
+                return product;
+        }
+        return null;
+    }
+
+    public ArrayList<Product> getProductsByCategoryName(String categoryName){
+        Category category = getCategoryByCategoryName(categoryName);
+        ArrayList<Product> productsByCategory = new ArrayList<>();
+        for (Product product: products){
+            if (product.getCategoryID().equals(category.getID()))
+                productsByCategory.add(product);
+        }
+        return productsByCategory;
+    }
+
+    public Category getCategoryByCategoryName(String categoryName){
+        return categoryService.getCategoryByName(categoryName);
+    }
+
     private boolean invalidCategoryID(String categoryID){
         for (Category category:  categoryService.getCategories()){
             if (category.getID().equals(categoryID)){

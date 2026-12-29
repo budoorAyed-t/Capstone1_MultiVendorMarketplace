@@ -57,6 +57,18 @@ public class ProductController {
         return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
     }
 
+    @GetMapping("/get-by-category-name/{categoryName}")
+    public ResponseEntity<?> getProductsByCategory(@PathVariable String categoryName){
+        if (!categoryName.matches("^[a-zA-Z][a-zA-Z ']*.{3,29}$"))
+            return ResponseEntity.status(400).body(new ApiResponse("The category name is invalid."));
+        if (productService.getCategoryByCategoryName(categoryName) == null)
+            return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
+        if (productService.getProductsByCategoryName(categoryName).isEmpty()){
+            return ResponseEntity.status(200).body(new ApiResponse("There are no products in the '"+categoryName+"' category yet."));
+        }
+        return ResponseEntity.status(200).body(productService.getProductsByCategoryName(categoryName));
+    }
+
 
 
 
