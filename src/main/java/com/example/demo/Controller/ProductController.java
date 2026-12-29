@@ -56,7 +56,22 @@ public class ProductController {
         return ResponseEntity.status(400).body(new ApiResponse("Product not found."));
     }
 
-    @GetMapping("/get-by-category-name/{categoryName}")
+    @GetMapping("/recommend-in-price-range/{categoryName}/{minPrice}/{maxPrice}")
+    public ResponseEntity<?> recommendProductsInPriceRange(@PathVariable String categoryName, @PathVariable int minPrice, @PathVariable int maxPrice){
+        int response = productService.validateRecommendProductsInPriceRangeAttributes(categoryName, minPrice, maxPrice);
+        if (response == -1)
+            return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
+        if (response == -2)
+            return ResponseEntity.status(400).body(new ApiResponse("The minimum price must be a positive value."));
+        if (response == -3)
+            return ResponseEntity.status(400).body(new ApiResponse("The maximum price must be a positive value."));
+        if (response == -4)
+            return ResponseEntity.status(400).body(new ApiResponse("The minimum price must be less than maximum price."));
+
+        return ResponseEntity.status(200).body(productService.recommendProductsInPriceRange(categoryName, minPrice, maxPrice));
+    }
+
+    /*@GetMapping("/get-by-category-name/{categoryName}")
     public ResponseEntity<?> getProductsByCategory(@PathVariable String categoryName){
         if (!categoryName.matches("^[a-zA-Z][a-zA-Z ']*.{3,29}$"))
             return ResponseEntity.status(400).body(new ApiResponse("The category name is invalid."));
@@ -66,7 +81,7 @@ public class ProductController {
             return ResponseEntity.status(200).body(new ApiResponse("There are no products in the '"+categoryName+"' category yet."));
         }
         return ResponseEntity.status(200).body(productService.getProductsByCategoryName(categoryName));
-    }
+    }*/
 
 
 
@@ -87,8 +102,9 @@ public class ProductController {
 
 
 
-    @PostMapping("/adds")
+
+    /*@PostMapping("/adds")
     public void addProducts(){
         productService.addProducts();
-    }
+    }*/
 }

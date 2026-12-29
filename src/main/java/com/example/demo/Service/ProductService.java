@@ -67,6 +67,41 @@ public class ProductService {
         return null;
     }
 
+    public int validateRecommendProductsInPriceRangeAttributes(String categoryName, int minPrice, int maxPrice){
+        if (!categoryName.equals("alls") && getCategoryByCategoryName(categoryName) == null)
+            return -1; // category not found
+        if (minPrice < 1)
+            return -2; // invali min price -negative value-
+        if (maxPrice < 1)
+            return -3; // invali max price -negative value-
+        if (minPrice > maxPrice)
+            return -4; // invalid range prices
+        return 1;
+    }
+
+    public ArrayList<Product> recommendProductsInPriceRange(String categoryName, int minPrice, int maxPrice){
+        if (validateRecommendProductsInPriceRangeAttributes(categoryName, minPrice, maxPrice) != 1){
+            return null;
+        }
+        ArrayList<Product> recommendedProducts = new ArrayList<>();
+        String categoryID = getCategoryByCategoryName(categoryName).getID();
+        if (categoryName.equalsIgnoreCase("alls")) {
+            for (Product product : products) {
+                if (product.getCategoryID().equals(categoryID))
+                    if (product.getPrice() >= minPrice && product.getPrice() <= maxPrice)
+                        recommendedProducts.add(product);
+            }
+        }
+        else {
+            for (Product product : getProductsByCategoryName(categoryName)) {
+                if (product.getCategoryID().equals(categoryID))
+                    if (product.getPrice() >= minPrice && product.getPrice() <= maxPrice)
+                        recommendedProducts.add(product);
+            }
+        }
+        return recommendedProducts;
+    }
+
     public ArrayList<Product> getProductsByCategoryName(String categoryName){
         Category category = getCategoryByCategoryName(categoryName);
         ArrayList<Product> productsByCategory = new ArrayList<>();
@@ -116,7 +151,7 @@ public class ProductService {
 
 
 
-    public void stockStore(){
+    /*public void stockStore(){
         categoryService.addCategories();
         addProducts();
     }
@@ -135,5 +170,5 @@ public class ProductService {
         addProduct(new Product("19633324", "Rice -10 kilos-", 60.11, "1126"));
         addProduct(new Product("19213376", "All Purpose Flour -10 kilos-", 32.50, "1126"));
         addProduct(new Product("10213376", "Desktop White Screen", 450, "1744"));
-    }
+    }*/
 }
