@@ -34,12 +34,12 @@ public class CategoryController {
         return ResponseEntity.status(200).body(new ApiResponse("A new category has been added successfully."));
     }
 
-    @PutMapping("/update/{ID}")
-    public ResponseEntity<?> updateCategory(@PathVariable String ID, @RequestBody@Valid Category category, Errors errors){
+    @PutMapping("/update/{categoryID}")
+    public ResponseEntity<?> updateCategory(@PathVariable String categoryID, @RequestBody@Valid Category category, Errors errors){
         if (errors.hasErrors()){
             return ResponseEntity.status(400).body(errors.getFieldError().getDefaultMessage());
         }
-        int response = categoryService.updateCategory(ID, category);
+        int response = categoryService.updateCategory(categoryID, category);
         if (response == -1)
             return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
         if (response == -2)
@@ -48,9 +48,9 @@ public class CategoryController {
         return ResponseEntity.status(200).body(new ApiResponse("The category data has been updated successfully."));
     }
 
-    @DeleteMapping("/delete/{ID}")
-    public ResponseEntity<?> deleteCategory(@PathVariable String ID){
-        if (categoryService.deleteCategory(ID)){
+    @DeleteMapping("/delete/{categoryID}")
+    public ResponseEntity<?> deleteCategory(@PathVariable String categoryID){
+        if (categoryService.deleteCategory(categoryID)){
             return ResponseEntity.status(200).body(new ApiResponse("The category has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
@@ -72,8 +72,8 @@ public class CategoryController {
 
 
 
-    @PostMapping("/adds")
+    /*@PostMapping("/adds")
     public void addCategories(){
         categoryService.addCategories();
-    }
+    }*/
 }

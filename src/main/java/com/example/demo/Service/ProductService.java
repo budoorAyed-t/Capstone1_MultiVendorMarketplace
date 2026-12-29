@@ -26,11 +26,11 @@ public class ProductService {
         return 1;
     }
 
-    public int updateProduct(String ID, Product newProduct){
+    public int updateProduct(String productID, Product newProduct){
         if (invalidCategoryID(newProduct.getCategoryID()))
             return -2;
         for (Product product : products) {
-            if (product.getID().equals(ID)) {
+            if (product.getID().equals(productID)) {
                 product.setName(newProduct.getName());
                 product.setPrice(newProduct.getPrice());
                 product.setCategoryID(newProduct.getCategoryID());
@@ -40,9 +40,9 @@ public class ProductService {
         return -1;
     }
 
-    public boolean deleteProduct(String ID){
+    public boolean deleteProduct(String productID){
         for (int i = 0; i < products.size(); i++){
-            if (products.get(i).getID().equals(ID)){
+            if (products.get(i).getID().equals(productID)){
                 products.remove(i);
                 return true;
             }
@@ -50,18 +50,18 @@ public class ProductService {
         return false;
     }
 
-    public double getPriceByID(String ID){
+    public double getProductPriceByID(String productID){
         for (Product product: products){
-            if (product.getID().equals(ID)){
+            if (product.getID().equals(productID)){
                 return product.getPrice();
             }
         }
         return -1;
     }
 
-    public Product getProductByID(String ID){
+    public Product getProductByID(String productID){
         for (Product product: products){
-            if (product.getID().equals(ID))
+            if (product.getID().equals(productID))
                 return product;
         }
         return null;

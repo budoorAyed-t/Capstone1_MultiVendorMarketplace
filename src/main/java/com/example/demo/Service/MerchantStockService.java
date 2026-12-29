@@ -18,6 +18,8 @@ public class MerchantStockService {
     ArrayList<MerchantStock> merchantStocks = new ArrayList<>();
 
     public int addMerchantStock(MerchantStock newMerchantStock){
+        if (newMerchantStock.getStock() < 11)
+            return -5;
         if (getMerchantStockByID(newMerchantStock.getID()) != null)
             return -1;
         if (invalidProductID(newMerchantStock.getProductID()))
@@ -33,8 +35,8 @@ public class MerchantStockService {
         return 1;
     }
 
-    public int updateMerchantStock(String ID, MerchantStock newMerchantStock){
-        MerchantStock merchantStock = getMerchantStockByID(ID);
+    public int updateMerchantStock(String merchantStockID, MerchantStock newMerchantStock){
+        MerchantStock merchantStock = getMerchantStockByID(merchantStockID);
         if (merchantStock == null)
             return -1;
         if (invalidProductID(newMerchantStock.getProductID()))
@@ -47,9 +49,9 @@ public class MerchantStockService {
         return 1;
     }
 
-    public boolean deleteMerchantStock(String ID){
+    public boolean deleteMerchantStock(String merchantStockID){
         for (int i=0; i < merchantStocks.size(); i++){
-            if (merchantStocks.get(i).getID().equals(ID)){
+            if (merchantStocks.get(i).getID().equals(merchantStockID)){
                 merchantStocks.remove(i);
                 return true;
             }
@@ -57,14 +59,16 @@ public class MerchantStockService {
         return false;
     }
 
-    public boolean addStock(String productID, String merchantID, int addStock){
+    public int addStock(String productID, String merchantID, int addStock){
+        if (addStock < 1)
+            return -2;
         for (MerchantStock merchantStock: merchantStocks){
             if (merchantStock.getProductID().equals(productID) && merchantStock.getMerchantID().equals(merchantID)){
                 merchantStock.setStock(merchantStock.getStock() + addStock);
-                return true;
+                return 1;
             }
         }
-        return false;
+        return -1;
     }
 
     public int decreaseStock(String productID, String merchantID, int amount){
@@ -105,9 +109,9 @@ public class MerchantStockService {
         return true;
     }
 
-    private MerchantStock getMerchantStockByID(String ID){
+    private MerchantStock getMerchantStockByID(String merchantStockID){
         for (MerchantStock merchantStock: merchantStocks)
-            if (merchantStock.getID().equals(ID))
+            if (merchantStock.getID().equals(merchantStockID))
                 return merchantStock;
         return null;
     }
@@ -129,8 +133,8 @@ public class MerchantStockService {
 
 
 
-    public void addMerchantStocks(){
+    /*public void addMerchantStocks(){
 
-    }
+    }*/
 
 }

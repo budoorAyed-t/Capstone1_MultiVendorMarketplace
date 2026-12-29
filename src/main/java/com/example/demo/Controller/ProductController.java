@@ -46,12 +46,11 @@ public class ProductController {
             return ResponseEntity.status(400).body(new ApiResponse("The category you are referring to is not found."));
 
         return ResponseEntity.status(200).body(new ApiResponse("The product data had been updated successfully."));
-
     }
 
-    @DeleteMapping("/delete/{ID}")
-    public ResponseEntity<?> deleteProduct(@PathVariable String ID){
-        if (productService.deleteProduct(ID)){
+    @DeleteMapping("/delete/{productID}")
+    public ResponseEntity<?> deleteProduct(@PathVariable String productID){
+        if (productService.deleteProduct(productID)){
             return ResponseEntity.status(200).body(new ApiResponse("The product has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Product not found."));

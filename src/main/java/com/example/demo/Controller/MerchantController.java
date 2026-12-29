@@ -32,22 +32,22 @@ public class MerchantController {
         return ResponseEntity.status(400).body(new ApiResponse("The merchant already exist."));
     }
 
-    @PutMapping("/update/{ID}")
-    public ResponseEntity<?> updateMerchant(@PathVariable String ID, @RequestBody@Valid Merchant merchant, Errors errors){
+    @PutMapping("/update/{merchantID}")
+    public ResponseEntity<?> updateMerchant(@PathVariable String merchantID, @RequestBody@Valid Merchant merchant, Errors errors){
         if (errors.hasErrors()){
             FieldError fieldError = errors.getFieldError();
             assert fieldError != null;
             return ResponseEntity.status(400).body(fieldError.getDefaultMessage());
         }
-        if (merchantService.updateMerchant(ID, merchant)){
+        if (merchantService.updateMerchant(merchantID, merchant)){
             return ResponseEntity.status(200).body(new ApiResponse("The merchant data has been updated successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));
     }
 
-    @DeleteMapping("/delete/{ID}")
-    public ResponseEntity<?> deleteMerchant(@PathVariable String ID){
-        if (merchantService.deleteMerchant(ID)){
+    @DeleteMapping("/delete/{merchantID}")
+    public ResponseEntity<?> deleteMerchant(@PathVariable String merchantID){
+        if (merchantService.deleteMerchant(merchantID)){
             return ResponseEntity.status(200).body(new ApiResponse("The merchant has been deleted successfully."));
         }
         return ResponseEntity.status(400).body(new ApiResponse("Merchant not found."));

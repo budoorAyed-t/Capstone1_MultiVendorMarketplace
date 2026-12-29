@@ -18,7 +18,8 @@ public class UserService {
     private final MerchantService merchantService;
     private final CategoryService categoryService;
     ArrayList<User> users = new ArrayList<>();
-    ArrayList<Product> purchases = new ArrayList<>();
+    ArrayList<ArrayList<Product>> purchases = new ArrayList<>();
+    ArrayList<User> usersPurchases = new ArrayList<>();
 
     public int addUser(User newUser){
         for (User user: users){
@@ -32,12 +33,12 @@ public class UserService {
         return 1;
     }
 
-    public int updateUser(String ID, User newUser){
-        User user = getUserByID(ID);
+    public int updateUser(String userID, User newUser){
+        User user = getUserByID(userID);
         if (user == null)
             return -1; // user not found
         for (User user1: users){
-            if (user1.getEmail().equalsIgnoreCase(newUser.getEmail()) && !(user1.getID().equals(ID)))
+            if (user1.getEmail().equalsIgnoreCase(newUser.getEmail()) && !(user1.getID().equals(userID)))
                 return -2; // email is already in use
         }
         user.setUsername(newUser.getUsername());
@@ -48,9 +49,9 @@ public class UserService {
         return 1;
     }
 
-    public boolean deleteUser(String ID){
+    public boolean deleteUser(String userID){
         for (int i = 0; i < users.size(); i++){
-            if (users.get(i).getID().equals(ID)){
+            if (users.get(i).getID().equals(userID)){
                 users.remove(i);
                 return true;
             }
@@ -58,19 +59,24 @@ public class UserService {
         return false;
     }
 
-    private User getUserByID(String ID){
+    private User getUserByID(String userID){
         for (User user: users){
-            if (user.getID().equals(ID)){
+            if (user.getID().equals(userID)){
                 return user;
             }
         }
         return null;
     }
 
-    public int purchaseProduct(String ID, String productID, String merchantID){
-       User user = getUserByID(ID);
+    public int purchaseProduct(String userID, String productID, String merchantID){
+       User user = getUserByID(userID);
+       if (user == null)
+           return -1; // user not found
+        if (!productID.matches("^[1-9][0-9]{7}$"))
+            return -8;
+        if (!merchantID.matches("^[1-9][0-9]{5}$"))
+            return -9;
        Product product = productService.getProductByID(productID);
-        if (user != null) {
             if (user.getRole().equalsIgnoreCase("Admin"))
                 return -2;
             if (product == null)
@@ -84,14 +90,30 @@ public class UserService {
                 if (response == -2)
                     return -6; // No stock remaining
                 user.setBalance(user.getBalance() - product.getPrice());
-                purchases.add(product);
+                if (getUserPurchaseIndex(userID) != -1) {
+                    purchases.get(getUserPurchaseIndex(userID)).add(product);
+                    return 1;
+                }
+                usersPurchases.add(user);
+                purchases.add(new ArrayList<Product>());
+                purchases.get(purchases.size() - 1).add(product);
                 return 1;// the purchase done successfully, product stock is less by 1, and product price is deducted from user balance.
             }
             else {
                 return -7; // balance is low
             }
-        }
-        return -1; // user not found
+    }
+
+    public int validGetPresentIdeasValues(String categoryName, int numberOfIdeas, double budget){
+        if (!categoryName.matches("^[a-zA-Z][a-zA-Z ']*.{3,29}$") && !categoryName.equalsIgnoreCase("alls"))
+            return -1;
+        if (numberOfIdeas < 1)
+            return -2;
+        if (budget < 1)
+            return -3;
+        if (!validCategoryName(categoryName))
+            return -4;
+        return 1;
     }
 
     public ArrayList<ArrayList<Product>> getPresentIdeas(String categoryName, int numberOfIdeas, double budget) {
@@ -137,9 +159,11 @@ public class UserService {
         return presentIdeas;
     }
 
-    public ArrayList<Product> getRecommendations(){
+    public ArrayList<Product> getRecommendations(String userID){
+        if (getUserPurchaseIndex(userID) == -1)
+            return null;
         ArrayList<Product> recommendations = new ArrayList<>();
-        for (Product purchase: purchases){
+        for (Product purchase: purchases.get(getUserPurchaseIndex(userID))){
             for (Product product: productService.getProducts()){
                 if (purchase.getCategoryID().equals(product.getCategoryID()) && !purchase.getID().equals(product.getID()))
                     recommendations.add(product);
@@ -162,6 +186,14 @@ public class UserService {
         return true;
     }
 
+    private int getUserPurchaseIndex(String userID){
+        for (int i=0; i < usersPurchases.size(); i++){
+            if (usersPurchases.get(i).getID().equals(userID)){
+                return i;
+            }
+        }
+        return -1;
+    }
 
 
 
@@ -174,8 +206,7 @@ public class UserService {
 
 
 
-
-    public void addUsers(){
+    /*public void addUsers(){
         addUser(new User("111211", "Budoor Alghamdi", "ascdkfF&32", "budoor.alghamdi@gmail.com", "admin", 6000));
         addUser(new User("111212", "Ahmed", "ascdkfF&32", "ahmed@gmail.com", "customer", 5000));
         addUser(new User("111213", "Huda", "ascdkfF&32", "huda@gmail.com", "customer", 4000));
@@ -189,5 +220,5 @@ public class UserService {
         productService.stockStore();
         merchantService.addMerchants();
         //merchantStockService.addMerchantStocks();
-    }
+    }*/
 }

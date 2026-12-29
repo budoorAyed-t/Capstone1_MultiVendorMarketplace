@@ -20,9 +20,9 @@ public class MerchantService {
         return true;
     }
 
-    public boolean updateMerchant(String ID, Merchant newMerchant){
+    public boolean updateMerchant(String merchantID, Merchant newMerchant){
         for (Merchant merchant: merchants){
-            if (merchant.getID().equals(ID)){
+            if (merchant.getID().equals(merchantID)){
                 merchant.setName(newMerchant.getName());
                 return true;
             }
@@ -30,9 +30,9 @@ public class MerchantService {
         return false;
     }
 
-    public boolean deleteMerchant(String ID){
+    public boolean deleteMerchant(String merchantID){
         for (int i = 0; i < merchants.size(); i++){
-            if (merchants.get(i).getID().equals(ID)){
+            if (merchants.get(i).getID().equals(merchantID)){
                 merchants.remove(i);
                 return true;
             }
@@ -40,9 +40,9 @@ public class MerchantService {
         return false;
     }
 
-    public Merchant getMerchantByID(String ID){
+    public Merchant getMerchantByID(String merchantID){
         for (Merchant merchant: merchants){
-            if (merchant.getID().equals(ID)){
+            if (merchant.getID().equals(merchantID)){
                 return merchant;
             }
         }

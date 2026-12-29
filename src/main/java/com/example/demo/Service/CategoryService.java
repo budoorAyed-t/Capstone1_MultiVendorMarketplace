@@ -5,7 +5,6 @@ import lombok.Getter;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 @Getter
 @Service
@@ -21,19 +20,19 @@ public class CategoryService {
         return 1;
     }
 
-    public int updateCategory(String ID, Category newCategory){
-        Category category = getCategoryByID(ID);
+    public int updateCategory(String categoryID, Category newCategory){
+        Category category = getCategoryByID(categoryID);
         if (category == null)
             return -1;
-        if (getCategoryByName(newCategory.getName()) != null && !getCategoryByName(newCategory.getName()).getID().equals(ID))
+        if (getCategoryByName(newCategory.getName()) != null && !getCategoryByName(newCategory.getName()).getID().equals(categoryID))
             return -2;
         category.setName(newCategory.getName());
         return 1;
     }
 
-    public boolean deleteCategory(String ID){
+    public boolean deleteCategory(String categoryID){
         for (int i=0; i < categories.size(); i++){
-            if (categories.get(i).getID().equals(ID)){
+            if (categories.get(i).getID().equals(categoryID)){
                 categories.remove(i);
                 return true;
             }
@@ -41,18 +40,18 @@ public class CategoryService {
         return false;
     }
 
-    private Category getCategoryByID(String ID){
+    private Category getCategoryByID(String categoryID){
         for (Category category: categories){
-            if (category.getID().equals(ID)){
+            if (category.getID().equals(categoryID)){
                 return category;
             }
         }
         return null;
     }
 
-    public Category getCategoryByName(String name){
+    public Category getCategoryByName(String categoryName){
         for (Category category: categories) {
-            if (category.getName().equalsIgnoreCase(name)) {
+            if (category.getName().equalsIgnoreCase(categoryName)) {
                 return category;
             }
         }
