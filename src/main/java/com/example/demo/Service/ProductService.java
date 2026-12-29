@@ -134,5 +134,6 @@ public class ProductService {
         addProduct(new Product("11797623", "Gardening Tools", 250.40, "1125"));
         addProduct(new Product("19633324", "Rice -10 kilos-", 60.11, "1126"));
         addProduct(new Product("19213376", "All Purpose Flour -10 kilos-", 32.50, "1126"));
+        addProduct(new Product("10213376", "Desktop White Screen", 450, "1744"));
     }
 }

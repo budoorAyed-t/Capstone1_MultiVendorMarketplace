@@ -126,7 +126,7 @@ public class UserService {
                 if (notDoubles(presentIdeas, presentIdea) && !presentIdea.isEmpty())
                     presentIdeas.add(presentIdea);
             }
-            if (productsByCategory.get(i).getPrice() <= balance) {
+            if (productsByCategory.get(i).getPrice() <= balance && presentIdeas.size() != numberOfIdeas) {
                 presentIdea = new ArrayList<>();
                 presentIdea.add(productsByCategory.get(i));
                 if (notDoubles(presentIdeas, presentIdea)) {
@@ -135,6 +135,17 @@ public class UserService {
             }
         }
         return presentIdeas;
+    }
+
+    public ArrayList<Product> getRecommendations(){
+        ArrayList<Product> recommendations = new ArrayList<>();
+        for (Product purchase: purchases){
+            for (Product product: productService.getProducts()){
+                if (purchase.getCategoryID().equals(product.getCategoryID()))
+                    recommendations.add(product);
+            }
+        }
+        return recommendations;
     }
 
 

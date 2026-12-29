@@ -95,6 +95,14 @@ public class UserController {
         return ResponseEntity.status(400).body(new ApiResponse("Category not found."));
     }
 
+    @GetMapping("/get-recommendations")
+    public ResponseEntity<?> getRecommendations(){
+        if (userService.getPurchases().isEmpty()){
+            return ResponseEntity.status(400).body(new ApiResponse("There are no previous purchases for recommendations."));
+        }
+        return ResponseEntity.status(200).body(userService.getRecommendations());
+    }
+
 
 
 
